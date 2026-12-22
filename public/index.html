@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clean X Video &amp; GIF Downloader</title>
+    <meta name="referrer" content="no-referrer" />
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #0f172a;
+        --accent-hover: #1e293b;
+        --accent-text: #ffffff;
+        --soft-bg: #f1f5f9;
+        --badge-video: #dbeafe;
+        --badge-video-text: #1e40af;
+        --badge-gif: #ede9fe;
+        --badge-gif-text: #5b21b6;
+        --error-bg: #fef2f2;
+        --error-border: #fecaca;
+        --error-text: #991b1b;
+        --radius: 14px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f17;
+          --card: #111827;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #1f2937;
+          --accent: #3b82f6;
+          --accent-hover: #2563eb;
+          --accent-text: #ffffff;
+          --soft-bg: #1e293b;
+          --badge-video: #1e3a8a;
+          --badge-video-text: #bfdbfe;
+          --badge-gif: #4c1d95;
+          --badge-gif-text: #ddd6fe;
+          --error-bg: #2a1215;
+          --error-border: #7f1d1d;
+          --error-text: #fecaca;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      main {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 40px 16px 32px;
+        flex: 1;
+      }
+
+      header {
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.75rem;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      input[type="text"] {
+        flex: 1 1 260px;
+        min-width: 0;
+        padding: 12px 14px;
+        font-size: 0.96rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--text);
+        outline: none;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--accent);
+      }
+
+      button,
+      .btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--soft-bg);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: opacity 0.15s ease, background 0.15s ease;
+      }
+
+      button:hover,
+      .btn:hover {
+        opacity: 0.9;
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .status {
+        margin-top: 14px;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      .status.error {
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--error-bg);
+        border: 1px solid var(--error-border);
+        color: var(--error-text);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #results {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .post-meta {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .post-author {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+
+      .post-author strong {
+        color: var(--text);
+      }
+
+      .post-text {
+        margin: 0;
+        color: var(--text);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .media-card {
+        display: grid;
+        gap: 14px;
+      }
+
+      .media-header {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .thumb {
+        width: 180px;
+        max-width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 10px;
+        background: var(--soft-bg);
+        border: 1px solid var(--border);
+      }
+
+      .media-info {
+        flex: 1 1 220px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .badge-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+
+      .badge-video {
+        background: var(--badge-video);
+        color: var(--badge-video-text);
+      }
+
+      .badge-gif {
+        background: var(--badge-gif);
+        color: var(--badge-gif-text);
+      }
+
+      .meta-chip {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .variant-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .variant-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+
+      .variant-label {
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+
+      .variant-bitrate {
+        margin-left: 8px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .variant-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .tip {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      footer {
+        max-width: 720px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 16px 16px 28px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Clean X Media Downloader</h1>
+        <p class="subtitle">
+          Save public X (Twitter) videos and GIFs directly from the source — no
+          ads, no trackers, no server uploads.
+        </p>
+      </header>
+
+      <section class="panel" aria-label="Post lookup">
+        <form id="lookupForm" class="form-row" novalidate>
+          <input
+            id="urlInput"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Paste an x.com or twitter.com post link..."
+            aria-label="X or Twitter post URL"
+          />
+          <button type="button" id="pasteBtn">Paste</button>
+          <button type="submit" id="submitBtn" class="btn-primary">
+            Get media
+          </button>
+        </form>
+        <div id="status" class="status hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="results" aria-live="polite"></section>
+    </main>
+
+    <footer>
+      Public posts only. Only download media you own or have the creator's
+      permission to reuse.
+    </footer>
+
+    <script>
+      const form = document.getElementById("lookupForm");
+      const urlInput = document.getElementById("urlInput");
+      const pasteBtn = document.getElementById("pasteBtn");
+      const submitBtn = document.getElementById("submitBtn");
+      const statusBox = document.getElementById("status");
+      const resultsBox = document.getElementById("results");
+
+      let activeController = null;
+
+      function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value === null || value === undefined) continue;
+          if (key === "className") {
+            node.className = value;
+          } else if (key === "textContent") {
+            node.textContent = value;
+          } else {
+            node.setAttribute(key, String(value));
+          }
+        }
+        for (const child of children) {
+          if (child === null || child === undefined) continue;
+          node.appendChild(
+            typeof child === "string" ? document.createTextNode(child) : child
+          );
+        }
+        return node;
+      }
+
+      function isSafeHttps(value) {
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === "https:";
+        } catch {
+          return false;
+        }
+      }
+
+      function setStatus(message, isError = false) {
+        if (!message) {
+          statusBox.textContent = "";
+          statusBox.className = "status hidden";
+          return;
+        }
+        statusBox.textContent = message;
+        statusBox.className = isError ? "status error" : "status";
+        statusBox.setAttribute("role", isError ? "alert" : "status");
+      }
+
+      function formatDuration(seconds) {
+        if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) {
+          return null;
+        }
+        const total = Math.round(seconds);
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return `${mins}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function formatBitrate(bps) {
+        if (!bps || bps <= 0) return "";
+        if (bps >= 1_000_000) return `${(bps / 1_000_000).toFixed(1)} Mbps`;
+        return `${Math.round(bps / 1000)} kbps`;
+      }
+
+      function buildFilename(tweetId, index, label) {
+        const cleanLabel = (label || "mp4")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+        return `x-${tweetId}-${index + 1}-${cleanLabel}.mp4`;
+      }
+
+      function renderResults(data) {
+        resultsBox.replaceChildren();
+
+        // Post summary card
+        const sourceLabel =
+          data.source === "x-api" ? "via X API v2" : "via FxTwitter";
+        const authorLeft = el("div", {}, [
+          el("strong", { textContent: data.author?.name || "X User" }),
+          data.author?.handle
+            ? el("span", { textContent: ` @${data.author.handle}` })
+            : null,
+        ]);
+
+        const postCard = el("article", { className: "panel post-meta" }, [
+          el("div", { className: "post-author" }, [
+            authorLeft,
+            el("span", { className: "meta-chip", textContent: sourceLabel }),
+          ]),
+          data.text
+            ? el("p", {
+                className: "post-text",
+                textContent:
+                  data.text.length > 260
+                    ? `${data.text.slice(0, 260)}…`
+                    : data.text,
+              })
+            : null,
+        ]);
+
+        resultsBox.appendChild(postCard);
+
+        // One card per video or GIF (supports multi-video posts)
+        data.media.forEach((item, index) => {
+          const isGif = item.type === "gif";
+          const badges = el("div", { className: "badge-row" }, [
+            el("span", {
+              className: `badge ${isGif ? "badge-gif" : "badge-video"}`,
+              textContent: isGif ? "GIF" : "VIDEO",
+            }),
+          ]);
+
+          const dur = formatDuration(item.durationSec);
+          if (dur) {
+            badges.appendChild(el("span", { className: "meta-chip", textContent: dur }));
+          }
+          if (item.width && item.height) {
+            badges.appendChild(
+              el("span", {
+                className: "meta-chip",
+                textContent: `${item.width}×${item.height}`,
+              })
+            );
+          }
+
+          let thumbEl = null;
+          if (item.thumbnail && isSafeHttps(item.thumbnail)) {
+            thumbEl = el("img", {
+              className: "thumb",
+              src: item.thumbnail,
+              alt: `Preview thumbnail for media item ${index + 1}`,
+              loading: "lazy",
+              referrerpolicy: "no-referrer",
+            });
+            thumbEl.addEventListener("error", () => {
+              thumbEl.classList.add("hidden");
+            });
+          }
+
+          const infoChildren = [badges];
+          if (isGif) {
+            infoChildren.push(
+              el("p", {
+                className: "tip",
+                textContent:
+                  "X serves GIFs as silent, looping MP4 clips, which stay smaller and sharper than standard .gif files.",
+              })
+            );
+          }
+
+          const header = el("div", { className: "media-header" }, [
+            thumbEl,
+            el("div", { className: "media-info" }, infoChildren),
+          ]);
+
+          const variantList = el("div", { className: "variant-list" });
+          for (const variant of item.variants) {
+            if (!isSafeHttps(variant.url)) continue;
+
+            const downloadLink = el("a", {
+              className: "btn btn-primary",
+              href: variant.url,
+              download: buildFilename(data.id, index, variant.label),
+              target: "_blank",
+              rel: "noopener noreferrer",
+              textContent: "Download MP4",
+            });
+
+            const copyBtn = el("button", {
+              type: "button",
+              textContent: "Copy link",
+            });
+            copyBtn.addEventListener("click", async () => {
+              try {
+                await navigator.clipboard.writeText(variant.url);
+                copyBtn.textContent = "Copied";
+                setTimeout(() => {
+                  copyBtn.textContent = "Copy link";
+                }, 1500);
+              } catch {
+                setStatus("Clipboard blocked — right-click the Download button to copy.", true);
+              }
+            });
+
+            const bitrateText = formatBitrate(variant.bitrate);
+            variantList.appendChild(
+              el("div", { className: "variant-row" }, [
+                el("div", {}, [
+                  el("span", {
+                    className: "variant-label",
+                    textContent: variant.label,
+                  }),
+                  bitrateText
+                    ? el("span", {
+                        className: "variant-bitrate",
+                        textContent: bitrateText,
+                      })
+                    : null,
+                ]),
+                el("div", { className: "variant-actions" }, [
+                  downloadLink,
+                  copyBtn,
+                ]),
+              ])
+            );
+          }
+
+          const browserTip = el("p", {
+            className: "tip",
+            textContent:
+              "If the video opens inside your browser instead of saving: on desktop Chrome click the three-dot menu → Download; on iPhone Safari tap Share → Save to Files.",
+          });
+
+          const card = el("article", { className: "panel media-card" }, [
+            header,
+            variantList,
+            browserTip,
+          ]);
+          resultsBox.appendChild(card);
+        });
+      }
+
+      pasteBtn.addEventListener("click", async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            urlInput.value = text.trim();
+            urlInput.focus();
+          }
+        } catch {
+          setStatus(
+            "Clipboard access was blocked. Press Ctrl+V (or Cmd+V) inside the input box.",
+            true
+          );
+          urlInput.focus();
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const rawUrl = urlInput.value.trim();
+
+        if (!rawUrl) {
+          setStatus("Paste an X or Twitter post URL first.", true);
+          return;
+        }
+
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Loading…";
+        setStatus("Fetching media links…");
+        resultsBox.replaceChildren();
+
+        try {
+          const res = await fetch(
+            `/api/media?url=${encodeURIComponent(rawUrl)}`,
+            { signal: activeController.signal }
+          );
+          const payload = await res.json().catch(() => ({}));
+
+          if (!res.ok) {
+            setStatus(
+              payload.error || "Could not fetch media for that post.",
+              true
+            );
+            return;
+          }
+
+          setStatus("");
+          renderResults(payload);
+        } catch (err) {
+          if (err.name === "AbortError") return;
+          setStatus(
+            "Network error while contacting the server. Check your connection and retry.",
+            true
+          );
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Get media";
+        }
+      });
+    </script>
+  </body>
+</html>
